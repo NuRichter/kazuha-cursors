@@ -1,0 +1,21 @@
+KAZUHA CURSORS FOR MAC
+
+1. Get Mousecape. It is a free app that lets a Mac use custom pointers.
+   https://github.com/sdmj76/Mousecape-swiftUI/releases/latest
+   Unzip it and drag it into your Applications folder.
+2. Open Mousecape. The first time, your Mac will block it, because its maker
+   is not registered with Apple. Close the message, open System Settings, then
+   Privacy & Security, scroll down, and click "Open Anyway".
+3. Double click "Kazuha.cape" in this folder. It opens in Mousecape.
+4. Select Kazuha and click the checkmark at the top right. A small ring
+   counts to 48. When it is gone, move your mouse and there he is.
+5. In Mousecape, open Settings, then General, and turn on "Apply at Login".
+   Without this the normal pointer comes back after a restart.
+
+Too small? Move the "Cursor Scale" slider in Settings, General.
+
+Want the normal pointer back? In the menu bar choose File, Reset System Cursor.
+
+"Kazuha for older Macs.cape" is for the original Mousecape app on macOS 13
+and earlier. It has 24 frames per pointer because that is the most those
+versions can play.
