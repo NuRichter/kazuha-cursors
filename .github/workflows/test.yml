@@ -1,0 +1,149 @@
+name: Install on real systems
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "media/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python src/build.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist
+          compression-level: 0
+
+  windows:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+      - run: pip install numpy pillow
+      - name: Extract into a folder with spaces in its name
+        run: Expand-Archive Kazuha-Windows.zip "My Downloads"
+      - name: Windows can draw every pointer
+        run: python tests/windows.py "My Downloads/Kazuha-Windows/cursors"
+      - name: Install without extracting first gives a clear hint
+        shell: cmd
+        run: |
+          mkdir alone
+          copy "My Downloads\Kazuha-Windows\Install.cmd" alone
+          echo. | call alone\Install.cmd | findstr /c:"Please extract the zip first"
+      - name: Double click Install, twice, then Uninstall
+        shell: powershell
+        run: |
+          function Read-Pointers {
+            $key = Get-Item 'HKCU:\Control Panel\Cursors'
+            ($key.GetValueNames() | Sort-Object | ForEach-Object { "$_=" + $key.GetValue($_) }) -join "`n"
+          }
+          $here = 'My Downloads\Kazuha-Windows'
+          $before = Read-Pointers
+          '' | & "$here\Install.cmd"
+          '' | & "$here\Install.cmd"
+          $key = Get-Item 'HKCU:\Control Panel\Cursors'
+          if ($key.GetValue('') -ne 'Kazuha') { throw 'The scheme is not active' }
+          python tests\windows_screen.py "$here\cursors" windows.png
+          if ($LASTEXITCODE) { throw 'The pointers on screen are not ours' }
+          '' | & "$here\Uninstall.cmd"
+          '' | & "$here\Uninstall.cmd"
+          $after = Read-Pointers
+          if ($before -ne $after) { throw "Undo left something behind:`n$before`n`nafter:`n$after" }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: seen-on-${{ matrix.os }}
+          path: windows.png
+
+  linux:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04", "debian:12", "fedora:latest", "archlinux:latest"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - name: Get the few tools this test needs
+        run: |
+          if command -v apt-get
+          then
+            apt-get update -qq
+            apt-get install -qq -y python3 libxcursor1 xz-utils libglib2.0-bin \
+              gsettings-desktop-schemas dbus-x11 dconf-gsettings-backend \
+              xfconf libkf5config-bin cinnamon-desktop-data mate-settings-daemon-common \
+              xvfb xauth libxfixes3 python3-numpy python3-pil
+          elif command -v dnf
+          then
+            dnf install -q -y python3 libXcursor xz tar glib2 gsettings-desktop-schemas dbus-x11 dconf
+          else
+            pacman -Syu --noconfirm --quiet python libxcursor xz tar glib2 \
+              gsettings-desktop-schemas dbus dconf kconfig xfconf
+          fi
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+      - name: Install, look up every name, remove
+        run: sh tests/linux.sh Kazuha-Linux.tar.xz
+      - name: Show the pointers on a real X screen
+        if: startsWith(matrix.image, 'ubuntu')
+        run: |
+          mkdir icons
+          tar -xf Kazuha-Linux.tar.xz -C icons
+          xvfb-run -s "-screen 0 800x600x24" python3 tests/linux_screen.py "$PWD/icons" linux.png
+      - uses: actions/upload-artifact@v7
+        if: startsWith(matrix.image, 'ubuntu')
+        with:
+          name: seen-on-linux
+          path: linux.png
+
+  macos:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+      - run: unzip -q Kazuha-macOS.zip
+      - name: Get Mousecape
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R sdmj76/Mousecape-swiftUI -p '*.zip' -O mousecape.zip
+          unzip -q mousecape.zip -d app
+      - name: Apply the cape
+        run: sh tests/macos.sh "Kazuha-macOS/Kazuha.cape"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: seen-on-${{ matrix.os }}
+          path: "*.png"

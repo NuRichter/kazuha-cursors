@@ -1,0 +1,76 @@
+name: Follow the README
+
+# Copies the commands out of the README and runs them, against the published release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 tests/readme.py links | while read -r link
+          do
+            echo "$link"
+            curl -fsSL --retry 3 -o /dev/null "$link"
+          done
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          python3 tests/readme.py sh > lines.txt
+          cat lines.txt
+          test "$(wc -l < lines.txt)" = 3
+      - name: Install
+        run: |
+          sed -n 1p lines.txt | bash -e -o pipefail
+          test -e ~/.local/share/icons/Kazuha/cursors/default
+          grep Inherits=Kazuha ~/.icons/default/index.theme
+      - name: Make him bigger
+        run: sed -n 2p lines.txt | bash -e -o pipefail
+      - name: Go back
+        run: |
+          sed -n 3p lines.txt | bash -e -o pipefail
+          test ! -e ~/.local/share/icons/Kazuha
+          test ! -e ~/.icons/default/index.theme
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install
+        shell: powershell
+        run: |
+          python tests/readme.py powershell | Tee-Object -Variable line
+          powershell -NoProfile -Command $line
+          $key = Get-Item 'HKCU:\Control Panel\Cursors'
+          if ($key.GetValue('') -ne 'Kazuha') { throw 'Kazuha is not active' }
+          if (-not (Test-Path $key.GetValue('Hand'))) { throw 'The link pointer is missing' }
+      - name: Go back
+        shell: powershell
+        run: |
+          '' | & "$env:LOCALAPPDATA\Cursors\Kazuha-setup\Kazuha-Windows\Uninstall.cmd"
+          $key = Get-Item 'HKCU:\Control Panel\Cursors'
+          if ($key.GetValue('') -eq 'Kazuha') { throw 'Kazuha is still there' }
+
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          curl -fsSL -O https://github.com/NuRichter/kazuha-cursors/releases/latest/download/Kazuha-macOS.zip
+          unzip -q Kazuha-macOS.zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download -R sdmj76/Mousecape-swiftUI -p '*.zip' -O mousecape.zip
+          unzip -q mousecape.zip -d app
+      - run: sh tests/macos.sh "Kazuha-macOS/Kazuha.cape"
