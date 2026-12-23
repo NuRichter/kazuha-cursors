@@ -25,7 +25,9 @@ W, H, BAR, K = 960, 520, 48, 2
 POINTER = 160
 INK, BLUSH, SKY = (43, 29, 31), (252, 226, 214), (246, 206, 190)
 CORAL, PAPER, SOFT = (241, 124, 103), (255, 246, 241), (150, 110, 102)
-MESSAGE = "Walk with me tonight?"
+# In Japan "the moon is lovely" is a famous way to say I love you without saying it.
+# Scara has lived there long enough to know exactly what it means.
+MESSAGE = "The moon is lovely tonight..."
 
 # The window, relative to its top left corner.
 WIN = (560, 334)
@@ -134,7 +136,7 @@ def window(f, font_path, guest):
     x, y, w, h = FIELD
     writing = 26 <= f < 74
     pen.box(x, y, w, h, "white" if writing else PAPER)
-    typed = MESSAGE[: max(0, (f - 30) // 2)]
+    typed = MESSAGE[: max(0, (f - 28) * len(MESSAGE) // 44)]
     end = x + 22 + pen.text(x + 22, y + h / 2, typed, 25)
     if writing and (f // 7) % 2 == 0:
         pen.draw.rectangle([v * K for v in (end + 4, y + 18, end + 8, y + h - 18)], INK)
@@ -158,7 +160,7 @@ def window(f, font_path, guest):
         pen.box(cx - w * grow / 2, cy - h * grow / 2, w * grow, h * grow, PAPER, r=18)
         if grow > 0.7:
             pen.text(x + 118, y + 38, "Scara", 17, SOFT)
-            pen.text(x + 118, y + 74, "...fine.", 27)
+            pen.text(x + 118, y + 74, "...it is.", 27)
             side = round(guest.width * grow)
             face = guest.resize((side, side), Image.LANCZOS)
             spot = (round((x + 60) * K - side / 2), round((y + h - 4) * K - side * 0.86))
