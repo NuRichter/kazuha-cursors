@@ -1,4 +1,4 @@
-"""Draw the ten second story in the README, where the Wanderer answers his message.
+"""Draw the ten second story in the README, where Scara answers his message.
 
     python src/story.py path/to/DelaGothicOne-Regular.ttf
 
@@ -80,7 +80,7 @@ def small(paint, size, room=400):
 
 
 def visitor(i):
-    """The Wanderer in the reply, blinking and looking up at Kazuha's pointer."""
+    """Scara in the reply, blinking and looking up at Kazuha's pointer."""
     turn = 2 * math.pi * i / 24
     shut = 1.0 if 9 < i < 13 else 0.0
     return small(
@@ -129,7 +129,7 @@ def window(f, font_path, guest):
     pen.draw.rectangle([v * K for v in (6, 55, WIN[0] + 2, 60)], INK)
     pen.text(32, 32, "New message", 21)
     pen.text(32, 90, "To", 17, SOFT)
-    pen.text(66, 90, "The Wanderer", 17)
+    pen.text(66, 90, "Scara", 17)
 
     x, y, w, h = FIELD
     writing = 26 <= f < 74
@@ -157,7 +157,7 @@ def window(f, font_path, guest):
         cx, cy = x + w / 2, y + h / 2
         pen.box(cx - w * grow / 2, cy - h * grow / 2, w * grow, h * grow, PAPER, r=18)
         if grow > 0.7:
-            pen.text(x + 118, y + 38, "The Wanderer", 17, SOFT)
+            pen.text(x + 118, y + 38, "Scara", 17, SOFT)
             pen.text(x + 118, y + 74, "...fine.", 27)
             side = round(guest.width * grow)
             face = guest.resize((side, side), Image.LANCZOS)

@@ -4,7 +4,7 @@ An animated mouse pointer set starring Kaedehara Kazuha, the wandering samurai f
 
 **Get it for [Windows](#windows), [Linux](#linux) or [macOS](#macos).** It is free, and removing it brings your old pointer back.
 
-<img src="media/story.webp" width="100%" alt="The pointer types a message to the Wanderer that says Walk with me tonight, and sends it. He dozes off while it loads. The Wanderer replies fine, Kazuha twirls a maple leaf in delight, and a gust of leaves and hearts blows the window away.">
+<img src="media/story.webp" width="100%" alt="The pointer types a message to Scara that says Walk with me tonight, and sends it. He dozes off while it loads. Scara replies fine, Kazuha twirls a maple leaf in delight, and a gust of leaves and hearts blows the window away.">
 
 ## Meet the sixteen
 
